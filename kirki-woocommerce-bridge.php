@@ -3,7 +3,7 @@
  * Plugin Name:       Kirki WooCommerce Bridge
  * Plugin URI:        https://github.com/saaduddinsony/kirki-woocommerce-bridge
  * Description:       Design WooCommerce stores natively in the Kirki visual builder: product, shop, cart, checkout and account elements, product dynamic data, and WooCommerce template conditions.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce, kirki
@@ -14,7 +14,7 @@
  * Text Domain:       kirki-woocommerce-bridge
  * Domain Path:       /languages
  * WC requires at least: 8.0
- * WC tested up to:   11.3
+ * WC tested up to:   11.3.1
  *
  * @package KirkiWoo
  */
@@ -35,12 +35,23 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KIRKI_WOO_VERSION', '1.0.0' );
+define( 'KIRKI_WOO_VERSION', '1.0.1' );
 define( 'KIRKI_WOO_FILE', __FILE__ );
 define( 'KIRKI_WOO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KIRKI_WOO_URL', plugin_dir_url( __FILE__ ) );
 define( 'KIRKI_WOO_SOURCE', 'kirki-woo' );
 define( 'KIRKI_WOO_API_NAMESPACE', 'kirki-woo/v1' );
+
+/*
+ * Releases this build was compared against. Newer releases stay active and are
+ * reported as unverified; they do not disable the bridge.
+ */
+define( 'KIRKI_WOO_REQUIRES_KIRKI', '6.0.0' );
+define( 'KIRKI_WOO_TESTED_KIRKI', '6.4.4' );
+define( 'KIRKI_WOO_TESTED_KIRKI_PRO', '6.4.4' );
+define( 'KIRKI_WOO_TESTED_WC', '11.3.1' );
+define( 'KIRKI_WOO_TESTED_WP', '7.1.5' );
+define( 'KIRKI_WOO_TESTED_KECOM', '1.0.3' );
 
 require_once KIRKI_WOO_PATH . 'includes/autoload.php';
 

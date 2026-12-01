@@ -183,15 +183,27 @@ Matching rules:
 **Status** (`get-status`):
 
 ```json
-{ "plugin": "kirki-woocommerce-bridge", "version": "1.0.0", "schema_version": 1,
+{ "plugin": "kirki-woocommerce-bridge", "version": "1.0.1", "schema_version": 1,
   "api_namespace": "kirki-woo/v1", "element_source": "kirki-woo", "element_prefix": "kirki-woo-",
   "ready": true,
-  "dependencies": { "woocommerce": true, "kirki": true, "kirki_pro": true, "kirki_ecommerce": false },
-  "versions": { "plugin": "1.0.0", "woocommerce": "11.3.1", "kirki": "6.4.3", "kirki_pro": "6.4.3", "kirki_ecommerce": null, "wordpress": "7.1.5", "php": "8.3.26" },
+  "dependencies": { "woocommerce": true, "kirki": true, "kirki_pro": false, "kirki_ecommerce": false },
+  "versions": { "plugin": "1.0.1", "woocommerce": "11.3.1", "kirki": "6.4.4", "kirki_pro": null, "kirki_ecommerce": null, "wordpress": "7.1.5", "php": "8.3.6" },
   "features": { "hpos": true, "cart_checkout_blocks": true, "abilities_api": true },
   "counts": { "elements": 36, "product_fields": 33, "store_fields": 11, "template_rules": 8 },
-  "compat": { "kirki_ecommerce_active": false, "kecom_shortcode_aliases": ["kecom_mini_cart"], "underscore_fix": false, "page_conflicts": [] } }
+  "compat": {
+    "kirki_ecommerce_active": false,
+    "kecom_shortcode_aliases": ["kecom_mini_cart"],
+    "underscore_fix": false,
+    "page_conflicts": [],
+    "platform": {
+      "tested": { "kirki": "6.4.4", "kirki_pro": "6.4.4", "woocommerce": "11.3.1", "wordpress": "7.1.5", "kirki_ecommerce": "1.0.3" },
+      "compatible": true,
+      "checks": { "kirki": { "state": "tested" }, "kirki_pro": { "state": "inactive" } }
+    }
+  } }
 ```
+
+`compat.platform` was added in 1.0.1. Older keys on `compat` are unchanged. `compatible` is false when Kirki is below 6.0, when a required Kirki class is missing, when Kirki Pro's version does not match free Kirki, or when Kirki eCommerce is active but its page-id helpers are gone. A newer Kirki than 6.4.4 stays `compatible: true` with `checks.kirki.unverified: true`. Kirki Pro is optional; when it is not installed, `checks.kirki_pro.state` is `inactive`.
 
 ## Suggested MCP tools (for Kirki MCP)
 

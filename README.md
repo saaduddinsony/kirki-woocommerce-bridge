@@ -17,13 +17,13 @@ You can use it **instead of Kirki eCommerce**: it covers the same storefront bui
 
 ## Why a bridge?
 
-Kirki 6 is a freeform page builder. Its own store plugin, **Kirki eCommerce**, is a separate shop system with its own catalogue, orders, payments and tables. If your store already runs on WooCommerce, or you need WooCommerce's ecosystem, Kirki has no WooCommerce elements: Kirki 6.4.3's only WooCommerce reference is a changelog fix for catalogue product titles. See [docs/RESEARCH.md](docs/RESEARCH.md) for the findings.
+Kirki 6 is a freeform page builder. Its own store plugin, **Kirki eCommerce**, is a separate shop system with its own catalogue, orders, payments and tables. If your store already runs on WooCommerce, or you need WooCommerce's ecosystem, Kirki has no WooCommerce elements. Kirki 6.4.4 (the current release) still has none: a search of the plugin finds no WooCommerce templates, elements or dynamic-content types. See [docs/RESEARCH.md](docs/RESEARCH.md) for the findings.
 
 The bridge fills that gap. It connects Kirki's editor (elements, dynamic content, templates) to WooCommerce's data and templates.
 
 ### Kirki eCommerce vs. Kirki WooCommerce Bridge
 
-| Storefront feature | Kirki eCommerce 1.0.2 | Kirki WooCommerce Bridge |
+| Storefront feature | Kirki eCommerce 1.0.3 | Kirki WooCommerce Bridge |
 |---|---|---|
 | Product catalogue, variants, inventory | Kirki eCommerce tables | WooCommerce products (simple, variable, grouped, external, plus extension types) |
 | Shop / archive page | Built-in page with sidebar, breadcrumb and cards | **Products Grid** (10 sources, responsive columns, card or WooCommerce loop layout), **Result Count**, **Sorting**, **Pagination**, **Archive Title/Description**, **Category Grid**, **Product Search** |
@@ -42,14 +42,14 @@ The bridge fills that gap. It connects Kirki's editor (elements, dynamic content
 
 - WordPress 6.5+ (the Abilities API is used when available, e.g. WordPress 6.9+)
 - PHP 7.4+
-- WooCommerce 8.0+ (tested with 11.3)
-- Kirki 6.0+ (tested with Kirki 6.4.3 free and Kirki Pro 6.4.3; Pro is optional)
+- WooCommerce 8.0+ (tested with 11.3.1)
+- Kirki 6.0+ (tested with Kirki 6.4.4; Kirki Pro 6.4.4 is the matching Pro release and is optional)
 
 Kirki eCommerce is **not** required.
 
 ## Installation
 
-1. Download `kirki-woocommerce-bridge-1.0.0.zip` from the [latest release](https://github.com/saaduddinsony/kirki-woocommerce-bridge/releases/latest).
+1. Download `kirki-woocommerce-bridge-1.0.1.zip` from the [latest release](https://github.com/saaduddinsony/kirki-woocommerce-bridge/releases/latest).
 2. In WordPress, go to **Plugins → Add New → Upload Plugin**, then install and activate it. WooCommerce and Kirki must be active.
 3. Go to **WooCommerce → Kirki Templates**. Click **Create design** for a context (for example *Single product*), then open it in Kirki. It starts from a ready-made layout.
 
@@ -97,7 +97,7 @@ Both plugins can be active at the same time:
 
 - **Everything is namespaced:** elements `kirki-woo-*`, CSS `kwi-*`, shortcodes `kirki_woo*`, options `kirki_woo_*`, REST `kirki-woo/v1`, abilities `kirki-woo/*` and PHP namespace `KirkiWoo\`. Kirki eCommerce uses `kecom*` / `kirki_ecommerce*`. Nothing is shared or overridden. Kirki eCommerce keeps its own `[kecom_*]` shortcodes, pages and catalogue.
 - **Page conflicts are detected:** if one WordPress page is set as both a Kirki eCommerce page and a WooCommerce page, the Kirki Templates screen warns you. The status endpoint also reports it.
-- **A Kirki eCommerce script clash is fixed:** Kirki eCommerce 1.0.2's storefront script replaces the global `_` (Underscore). That breaks WooCommerce variable products: no variation price, and the product can't be added to the cart. When Kirki eCommerce is active, the bridge restores the missing Underscore helpers without touching Kirki eCommerce's own data. You can disable this with `add_filter( 'kirki_woo_underscore_compat', '__return_false' )`.
+- **A Kirki eCommerce script clash is fixed:** Kirki eCommerce 1.0.2 and 1.0.3 ship a storefront script that replaces the global `_` (Underscore). That breaks WooCommerce variable products: no variation price, and the product can't be added to the cart. When Kirki eCommerce is active, the bridge restores the missing Underscore helpers without touching Kirki eCommerce's own data. You can disable this with `add_filter( 'kirki_woo_underscore_compat', '__return_false' )`.
 
 The compatibility matrix in [docs/TESTING.md](docs/TESTING.md) covers WooCommerce only, WooCommerce + Kirki eCommerce, and each with or without Kirki Pro.
 

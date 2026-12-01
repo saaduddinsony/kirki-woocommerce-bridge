@@ -81,21 +81,29 @@
 		return pending[ body ];
 	}
 
+	function preset( es, key, fallback ) {
+		var base = es && es[ key ] ? es[ key ] : fallback;
+		return Object.assign( {}, base );
+	}
+
 	function settingFor( field, es ) {
+		// Kirki 6.4.4 still exposes SELECT, TOGGLER, INPUT_NUMBER and INPUT.
+		// Fall back to the same shapes if a Kirki Pro editor bundle omits one,
+		// so one missing preset cannot skip the whole element.
 		switch ( field.type ) {
 			case 'select':
-				return Object.assign( {}, es.SELECT, {
+				return Object.assign( preset( es, 'SELECT', { type: 'select', options: [] } ), {
 					options: Object.keys( field.options || {} ).map( function ( value ) {
 						return { value: value, title: field.options[ value ] };
 					} ),
 				} );
 			case 'toggle':
-				return Object.assign( {}, es.TOGGLER );
+				return preset( es, 'TOGGLER', { type: 'toggler' } );
 			case 'number':
 			case 'product':
-				return Object.assign( {}, es.INPUT_NUMBER, { placeholder: String( field.default ) } );
+				return Object.assign( preset( es, 'INPUT_NUMBER', { type: 'number' } ), { placeholder: String( field.default ) } );
 			default:
-				return Object.assign( {}, es.INPUT, { placeholder: field.default ? String( field.default ) : '' } );
+				return Object.assign( preset( es, 'INPUT', { type: 'input' } ), { placeholder: field.default ? String( field.default ) : '' } );
 		}
 	}
 
@@ -192,6 +200,9 @@
 			// Kirki title-cases category names (first letter upper, rest lower).
 			var groupLabel = 'Woo ' + String( config.groups[ def.group ] || def.group ).toLowerCase();
 			try {
+				// The insert panel reads `svg` (Kirki's own component library
+				// does too). `icon` is what RegisterElement validates.
+				var glyph = icon();
 				kirki.RegisterElement( {
 					name: def.name,
 					type: 'element',
@@ -200,7 +211,8 @@
 					title: def.title,
 					description: def.description,
 					category: groupLabel,
-					icon: icon(),
+					icon: glyph,
+					svg: glyph,
 					visibility: true,
 					reRenderOnElementChange: true,
 					children: [],
@@ -254,13 +266,24 @@
 		return;
 	}
 	window.setInterval( injectCanvas, 1000 );
-	var tries = 0;
+	// Kirki Pro replaces the editor bundle after the free editor has booted.
+	// Register again only when RegisterElement itself is a new function, so a
+	// second bundle does not list every element twice.
+	var boundRegister = null;
+	var misses = 0;
+	var watches = 0;
 	( function wait() {
 		if ( window.kirki && typeof window.kirki.RegisterElement === 'function' && window.kirki.hooks ) {
-			register();
+			if ( boundRegister !== window.kirki.RegisterElement ) {
+				boundRegister = window.kirki.RegisterElement;
+				register();
+			}
+			if ( ++watches < 40 ) {
+				window.setTimeout( wait, 250 );
+			}
 			return;
 		}
-		if ( ++tries < 200 ) {
+		if ( ++misses < 200 ) {
 			window.setTimeout( wait, 50 );
 		}
 	} )();

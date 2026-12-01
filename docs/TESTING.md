@@ -2,6 +2,23 @@
 
 All testing runs on disposable local WordPress sites (SQLite and PHP's built-in server). Nothing is tested against a live site.
 
+## Compatibility matrix (v1.0.1)
+
+Environment: WordPress 7.1.5, PHP 8.3.6, WooCommerce 11.3.1, Kirki 6.4.4, Twenty Twenty-Five. Kirki Pro 6.4.4 was a licensed package kept outside this repository (plugin `kirki-pro/kirki-pro.php`, `KIRKI_PRO_VERSION` 6.4.4, package date 26 Nov 2026). Kirki eCommerce 1.0.3 is the WordPress.org latest-stable zip.
+
+`bin/setup-test-site.sh` pins Kirki to 6.4.4 (`KIRKI_PLUGIN_VERSION`, default `6.4.4`). Pass a licensed Pro zip with `EXTRA_PLUGINS`. Do not commit that zip.
+
+| Combination | REST smoke | PHPUnit | Playwright storefront | Editor | PHP warnings / fatals |
+|---|---|---|---|---|---|
+| WooCommerce 11.3.1 + Kirki 6.4.4 | Pass. 36 elements, 21 abilities, `compat.platform.compatible` true, anonymous `GET /elements` 401 | Pass. 33 tests, 713 assertions | Pass. 4/4 | — | None in `debug.log` |
+| WooCommerce 11.3.1 + Kirki 6.4.4 + Kirki eCommerce 1.0.3 | Pass. `kirki_ecommerce` 1.0.3, `utils` true, `compatible` true | Pass. 33 tests, 719 assertions | Pass. 4/4, including variable-product add to cart and cash-on-delivery checkout | — | None in `debug.log` |
+| WooCommerce 11.3.1 + Kirki 6.4.4 + Kirki Pro 6.4.4 | Pass. `kirki_pro` 6.4.4, `state` tested, `compatible` true | Pass. 33 tests, 714 assertions | Pass. 4/4 | Pro editor bundle loaded. All 36 `kirki-woo-*` elements registered on `window.kirki.RegisterElement`. Bridge `editor.js` still enqueued | None in `debug.log` |
+| Same plus Kirki eCommerce 1.0.3 | Pass. Pro 6.4.4 and eCommerce 1.0.3 both `compatible` true | Pass. 33 tests, 720 assertions | Pass. 4/4, including variable-product add to cart and cash-on-delivery checkout | — | None in `debug.log` |
+
+Pro does not replace `$kirki_editor_assets`. It filters `kirki_editor_script_url`, so the existing `kirki-editor` handle loads `kirki-pro/assets/js/kirki-editor.min.js`. WordPress sorts active plugins, and `kirki-pro` loads before `kirki`, so that filter is in place when Kirki boots. The bridge handle is still on the allow-list after Kirki dequeues other assets at priority 100. Pro's `RegisterElement` has the same shape as free Kirki 6.4.4, including `SELECT`, `TOGGLER`, `INPUT` and `INPUT_NUMBER`. Names that exist only in the Pro bundle (`content-manager`, `custom`, `jobs`, `portfolio`, `projects`, `recipes`, `team-members`) do not overlap `kirki-woo-*`. No license key was stored. Pro still activated, and the editor shell still booted.
+
+The drag-and-drop editor spec (`tests/e2e/editor.spec.js`) was not re-run. The Pro check above only confirms the shell, both scripts, and element registration.
+
 ## Compatibility matrix (v1.0.0)
 
 Environment: WordPress 7.1.5, PHP 8.3, WooCommerce 11.3.1 with HPOS on, Kirki 6.4.3, Kirki Pro 6.4.3 (unlicensed), Kirki eCommerce 1.0.2, Twenty Twenty-Five theme.
