@@ -38,6 +38,11 @@ final class Assets {
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'register' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'editor' ), 20 );
+		// Kirki 6.4.4 still replaces $kirki_editor_assets at priority 1 and
+		// dequeues every other handle at priority 100. Kirki Pro loads its own
+		// editor bundle and may replace that allow-list again. Re-add our
+		// handles at 99, after those replacements and before the dequeue.
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'preserve_editor_assets' ), 99 );
 		add_action( 'wp_footer', array( __CLASS__, 'photoswipe_template' ), 5 );
 		add_action( 'wp_footer', array( __CLASS__, 'underscore_compat' ), 1 );
 		add_filter( 'woocommerce_single_product_zoom_enabled', array( __CLASS__, 'gallery_flag' ) );
@@ -211,8 +216,20 @@ final class Assets {
 		wp_localize_script( 'kirki-woo-editor', 'kirkiWooEditor', Kirki_Bridge::editor_config() );
 		wp_enqueue_script( 'kirki-woo-editor' );
 		wp_enqueue_style( 'kirki-woo-editor' );
+		self::preserve_editor_assets();
+	}
 
-		// Kirki dequeues everything that is not in this list on its editor screen.
+	/**
+	 * Keep the editor handles on Kirki's allow-list.
+	 *
+	 * Safe to call more than once. No-op outside the editor shell.
+	 *
+	 * @return void
+	 */
+	public static function preserve_editor_assets() {
+		if ( ! Context::is_editor_request() || Context::is_editor_iframe() ) {
+			return;
+		}
 		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- Kirki's own global.
 		global $kirki_editor_assets;
 		if ( ! is_array( $kirki_editor_assets ) ) {
@@ -221,16 +238,27 @@ final class Assets {
 				'styles'  => array(),
 			);
 		}
-		$kirki_editor_assets['scripts'][] = 'kirki-woo-editor';
-		$kirki_editor_assets['styles'][]  = 'kirki-woo-editor';
+		if ( empty( $kirki_editor_assets['scripts'] ) || ! is_array( $kirki_editor_assets['scripts'] ) ) {
+			$kirki_editor_assets['scripts'] = array();
+		}
+		if ( empty( $kirki_editor_assets['styles'] ) || ! is_array( $kirki_editor_assets['styles'] ) ) {
+			$kirki_editor_assets['styles'] = array();
+		}
+		if ( ! in_array( 'kirki-woo-editor', $kirki_editor_assets['scripts'], true ) ) {
+			$kirki_editor_assets['scripts'][] = 'kirki-woo-editor';
+		}
+		if ( ! in_array( 'kirki-woo-editor', $kirki_editor_assets['styles'], true ) ) {
+			$kirki_editor_assets['styles'][] = 'kirki-woo-editor';
+		}
 		// phpcs:enable
 	}
 
 	/**
 	 * Keep WooCommerce variation forms working next to Kirki eCommerce.
 	 *
-	 * Kirki eCommerce 1.0.x ships its storefront bundle (site.js) as a classic
-	 * script whose minified top-level `var _ = []` replaces window._ (Underscore).
+	 * Kirki eCommerce 1.0.2 and 1.0.3 ship their storefront bundle (site.js) as a
+	 * classic script whose minified top-level `var _ = []` replaces window._
+	 * (Underscore). The handle is still `kirki-ecommerce-site-scripts`.
 	 * WooCommerce's variation form relies on wp.template(), which calls
 	 * _.template(), so variable products stop showing prices and cannot be added
 	 * to the cart. Kirki eCommerce keeps using its own array; we only copy the

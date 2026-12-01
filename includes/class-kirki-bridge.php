@@ -28,9 +28,27 @@ final class Kirki_Bridge {
 	 */
 	public static function init() {
 		add_filter( 'kirki_element_generator_' . KIRKI_WOO_SOURCE, array( __CLASS__, 'generate' ), 10, 2 );
+		// After the text domain loads. Kirki also dispatches
+		// `kirki_element_generator_{element name}` when a stored block has no
+		// external source (Kirki 6.4.4 Preview::recGenHTML). Registering the
+		// name keeps WooCommerce markup rendering if a bulk collaboration
+		// update drops `source`.
+		add_action( 'init', array( __CLASS__, 'register_name_generators' ), 5 );
 		add_filter( 'kirki_external_collection_options', array( __CLASS__, 'collection_options' ), 10, 2 );
 		add_filter( 'kirki_external_collection_item_type', array( __CLASS__, 'collection_item_type' ), 10, 2 );
 		add_filter( 'kirki_collection_' . self::COLLECTION, array( __CLASS__, 'collection' ), 10, 2 );
+	}
+
+	/**
+	 * Name-based generator fallback. Kirki calls the source hook or the name
+	 * hook, never both, so this does not render an element twice.
+	 *
+	 * @return void
+	 */
+	public static function register_name_generators() {
+		foreach ( Elements::all() as $def ) {
+			add_filter( 'kirki_element_generator_' . $def['name'], array( __CLASS__, 'generate' ), 10, 2 );
+		}
 	}
 
 	/**

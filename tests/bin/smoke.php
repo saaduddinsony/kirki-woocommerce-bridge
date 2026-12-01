@@ -11,6 +11,14 @@ function call( $m, $r, $body = null ) {
 	return array( $res->get_status(), $res->get_data() );
 }
 [$s,$d] = call( 'GET', '/status' ); echo "status $s ", wp_json_encode( $d ), "\n";
+if ( 200 !== $s || empty( $d['compat']['platform']['compatible'] ) ) {
+	fwrite( STDERR, "platform incompatible\n" );
+	exit( 1 );
+}
+if ( ! defined( 'KIRKI_VERSION' ) || version_compare( KIRKI_VERSION, '6.4.4', '<' ) ) {
+	fwrite( STDERR, 'Kirki 6.4.4 or newer is required for this smoke test, got ' . ( defined( 'KIRKI_VERSION' ) ? KIRKI_VERSION : 'none' ) . "\n" );
+	exit( 1 );
+}
 [$s,$d] = call( 'GET', '/elements' ); echo "elements $s ", count( $d['elements'] ), "\n";
 $bad = 0;
 foreach ( $d['elements'] as $el ) {

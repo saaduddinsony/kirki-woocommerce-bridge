@@ -2,6 +2,21 @@
 
 All testing runs on disposable local WordPress sites (SQLite and PHP's built-in server). Nothing is tested against a live site.
 
+## Compatibility matrix (v1.0.1)
+
+Environment: WordPress 7.1.5, PHP 8.3.6, WooCommerce 11.3.1, Kirki 6.4.4, Kirki eCommerce 1.0.3, Twenty Twenty-Five. Kirki Pro 6.4.4 was not installed: there is no Pro package in this repository and none was downloaded.
+
+`bin/setup-test-site.sh` pins Kirki to 6.4.4 (`KIRKI_PLUGIN_VERSION`, default `6.4.4`).
+
+| Combination | REST smoke | PHPUnit | Playwright storefront | PHP warnings / fatals |
+|---|---|---|---|---|
+| WooCommerce 11.3.1 + Kirki 6.4.4 | Pass. 36 elements, 21 abilities, `compat.platform.compatible` true, anonymous `GET /elements` 401 | Pass. 33 tests, 713 assertions | Pass. 4/4 | None in `debug.log` |
+| WooCommerce 11.3.1 + Kirki 6.4.4 + Kirki eCommerce 1.0.3 | Pass. Same counts. `kirki_ecommerce` 1.0.3, `utils` true, `compatible` true | Pass. 33 tests, 719 assertions | Pass. 4/4, including variable-product add to cart and cash-on-delivery checkout | None in `debug.log` |
+
+Kirki Pro 6.4.4 was not part of either run. The status check reports Pro as `inactive` until `KIRKI_PRO_VERSION` (or `KirkiProMain` / `KirkiPro`) is present. A Pro build whose version differs from free Kirki is reported as `mismatch` and `compatible: false`.
+
+The editor end-to-end spec (`tests/e2e/editor.spec.js`) was not re-run. It needs a full Kirki editor session and is outside CI, same as 1.0.0.
+
 ## Compatibility matrix (v1.0.0)
 
 Environment: WordPress 7.1.5, PHP 8.3, WooCommerce 11.3.1 with HPOS on, Kirki 6.4.3, Kirki Pro 6.4.3 (unlicensed), Kirki eCommerce 1.0.2, Twenty Twenty-Five theme.

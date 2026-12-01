@@ -2,6 +2,31 @@
 
 Research done in November 2026 on Kirki 6.4.3, Kirki Pro 6.4.3, Kirki eCommerce 1.0.2 and WooCommerce 11.3.1, running on WordPress 7.1.5. These notes explain what already existed and why this plugin is built the way it is.
 
+## Update, 1 December 2026 — Kirki 6.4.4 and Kirki eCommerce 1.0.3
+
+Checked against the public releases, not against a redistributed Kirki Pro zip.
+
+- [kirki.com/releases](https://kirki.com/releases/) lists **6.4.4** (26 November 2026) as the latest Kirki release. WordPress.org agrees: version 6.4.4, updated 26 November 2026, tested up to WordPress 7.1.5. No 6.4.5 or later was listed on 1 December 2026.
+- Kirki Pro **6.4.4** is described on the same release notes and on third-party catalogues as updated 27 November 2026. There is no public Pro package on WordPress.org. This repository does not contain a Pro zip, and none was downloaded. Pro integration below is what the free plugin and this bridge already do, plus the editor-bundle behavior documented here. It is not a line-by-line diff of Pro 6.4.4.
+- WooCommerce on WordPress.org is **11.3.1** (19 November 2026, tested up to WordPress 7.1.5). WordPress itself is **7.1.5**.
+- Kirki eCommerce on WordPress.org is **1.0.3** (1 December 2026). Diffed against 1.0.2 from the wordpress.org zips.
+
+What changed in Kirki between 6.4.3 and 6.4.4, and what it means for this plugin:
+
+- PHP diffs are small: href escaping for link text, buttons and menus; text-list elements no longer get an extra wrapper tag; export filenames; the “Edit with Kirki” row is hidden in the trash; customizer fields created before `init` defer their setup so translations are not loaded too early. The text-list and href changes run only for Kirki's own elements (`source` empty or `kirki`). External elements still return from `kirki_element_generator_{source}` before that code.
+- `RegisterElement` in `kirki-editor.min.js` is the same function in 6.4.4 as in 6.4.3: it still requires `name` and `category`, merges `constraints.childrens`, and stores the object passed in. `elementSettings` still has `SELECT`, `TOGGLER`, `INPUT_NUMBER` and `INPUT`. Canvas iframes are still `#iframe-kirki-canvas` and `[data-kirki-canvas-iframe]`.
+- The insert panel reads an element's `svg` property (Kirki's component library sets `svg`, not `icon`). This plugin now sets both.
+- `$kirki_editor_assets` is still assigned at `wp_enqueue_scripts` priority 1 and every other handle is dequeued at priority 100. A Pro editor bundle that replaces the allow-list has to be answered at priority 99.
+- `Preview::recGenHTML` still calls `kirki_element_generator_{name}` when `source` is missing. Collaboration bulk-update handling changed in 6.4.4 (the full state is broadcast). Name hooks are registered so a block that loses `source` still renders.
+- `Page::save_blocks( $id, $data, false )` still writes the published post meta. Dynamic content and collection filters are unchanged. Kirki's REST namespace is still `kirki/v1`. A search of 6.4.4 finds no WooCommerce elements, no `kirki-woo` strings and no script handle `kirki-woo`.
+
+Kirki eCommerce 1.0.3:
+
+- REST namespace is still `kirki/ecommerce/v1`. Shortcode `[kecom_mini_cart]` is still registered by Kirki eCommerce. Page helpers are still `Utils::get_shop_page_id()`, `get_cart_page_id()`, `get_checkout_page_id()` and `get_account_page_id()`.
+- `assets/js/site.js` is still a classic script on handle `kirki-ecommerce-site-scripts`, and it still contains a top-level `var _=[]`. The Underscore repair in this plugin still applies.
+
+Kirki Pro 6.4.4 was not in this environment. What remains unverified until a legally obtained Pro 6.4.4 package is installed: the Pro editor bundle's `window.kirki.RegisterElement` shape, Pro element names, Pro script handles, and whether Pro's copy of `$kirki_editor_assets` runs before or after priority 99. The bridge treats a Pro version that does not match `KIRKI_VERSION` as a conflict, because Pro ships a separate editor bundle.
+
 ## What Kirki already does for WooCommerce
 
 **Almost nothing.**

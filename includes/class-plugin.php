@@ -74,6 +74,7 @@ final class Plugin {
 		Fragments::init();
 		Rest_Controller::init();
 		Abilities::init();
+		add_action( 'admin_notices', array( '\KirkiWoo\Compat', 'render_version_notice' ) );
 		if ( is_admin() ) {
 			Admin::init();
 		}

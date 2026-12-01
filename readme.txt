@@ -2,10 +2,10 @@
 Contributors: saaduddinsony
 Tags: kirki, woocommerce, page builder, product page, checkout
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.1.5
 Requires PHP: 7.4
 Requires Plugins: woocommerce, kirki
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,6 +47,14 @@ Search for an element name in the Insert panel, or turn on View > Show base elem
 In Kirki, Save stores a draft stage. Use Save > Publish.
 
 == Changelog ==
+
+= 1.0.1 =
+* Tested with Kirki 6.4.4 (26 November 2026) and WooCommerce 11.3.1 on WordPress 7.1.5. Kirki Pro 6.4.4 is the Pro release this build targets.
+* Keeps WooCommerce elements rendering when Kirki dispatches `kirki_element_generator_{element name}` because a block has no external source.
+* Keeps the editor script and style on Kirki's allow-list if Kirki Pro replaces that list before Kirki dequeues other assets.
+* Registers element icons on `svg` as well as `icon`, which is what the Kirki insert panel reads.
+* Reports Kirki, Kirki Pro and Kirki eCommerce versions on the status endpoint, and warns when Pro and free Kirki are different versions.
+* Confirmed Kirki eCommerce 1.0.3 (1 December 2026) still uses `kirki-ecommerce-site-scripts` and still replaces `window._`. The Underscore repair still applies, and `[kecom_mini_cart]` is still left to Kirki eCommerce when that plugin is active.
 
 = 1.0.0 =
 * First release.

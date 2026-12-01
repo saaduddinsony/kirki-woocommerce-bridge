@@ -74,7 +74,22 @@ wp rewrite structure '/%postname%/' >/dev/null
 install_org theme twentytwentyfive
 wp theme activate twentytwentyfive >/dev/null
 install_org plugin woocommerce
-install_org plugin kirki
+
+# Pin Kirki to the release this plugin is tested against, even if a newer
+# zip is published later. Reinstall when the folder is a different version.
+KIRKI_PLUGIN_VERSION="${KIRKI_PLUGIN_VERSION:-6.4.4}"
+KIRKI_DIR="$SITE/wp-content/plugins/kirki"
+installed_kirki=""
+if [ -f "$KIRKI_DIR/kirki.php" ]; then
+	installed_kirki="$(awk -F: '/^ \* Version:/{gsub(/[[:space:]]/,"",$2); print $2; exit}' "$KIRKI_DIR/kirki.php")"
+fi
+if [ "$installed_kirki" != "$KIRKI_PLUGIN_VERSION" ]; then
+	rm -rf "$KIRKI_DIR"
+	curl -fsSL -o "$TARGET/kirki.zip" "https://downloads.wordpress.org/plugin/kirki.${KIRKI_PLUGIN_VERSION}.zip"
+	unzip -q -o "$TARGET/kirki.zip" -d "$SITE/wp-content/plugins/"
+	rm -f "$TARGET/kirki.zip"
+fi
+
 wp plugin activate woocommerce kirki
 for zip in ${EXTRA_PLUGINS:-}; do
 	wp plugin install "$zip" --activate --force
