@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- New **WhatsApp Order Button** element (`kirki-woo-product-whatsapp-order`), `whatsapp_url` product and store dynamic fields, and settings `whatsapp_number`, `whatsapp_message`, `whatsapp_message_general`. Placeholders: {site} {product} {sku} {price} {qty} {url}. Filters `kirki_woo_whatsapp_message` and `kirki_woo_whatsapp_url` (for example to switch the message language). Off until a number is set.
+- New **tier (reseller) prices**: settings `tier_prices` (off by default) and `tier_roles` (default `reseller`). Products and variations store `_kirki_woo_tier_price_{role}`; signed-in customers with that role are charged it (cart included). Admin inputs on the product pricing panel. New **Tier Price** element (`kirki-woo-product-tier-price`) and `tier_price` product field.
+- Settings accept `phone`, `text` and `list` value types.
+
 ## 1.0.0 (2026-11-22)
 
 First release.

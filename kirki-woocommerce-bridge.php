@@ -3,7 +3,7 @@
  * Plugin Name:       Kirki WooCommerce Bridge
  * Plugin URI:        https://github.com/saaduddinsony/kirki-woocommerce-bridge
  * Description:       Design WooCommerce stores natively in the Kirki visual builder: product, shop, cart, checkout and account elements, product dynamic data, and WooCommerce template conditions.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce, kirki
@@ -35,7 +35,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'KIRKI_WOO_VERSION', '1.0.0' );
+define( 'KIRKI_WOO_VERSION', '1.1.0' );
 define( 'KIRKI_WOO_FILE', __FILE__ );
 define( 'KIRKI_WOO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'KIRKI_WOO_URL', plugin_dir_url( __FILE__ ) );
