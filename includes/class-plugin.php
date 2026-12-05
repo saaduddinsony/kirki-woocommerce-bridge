@@ -68,6 +68,7 @@ final class Plugin {
 		Shortcodes::init();
 		Compat::init();
 		Dynamic_Data::init();
+		Order_Channels::init();
 		Kirki_Bridge::init();
 		Templates::init();
 		Assets::init();

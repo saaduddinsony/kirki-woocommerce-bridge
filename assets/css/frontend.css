@@ -150,3 +150,10 @@ html.kwi-drawer-open { overflow: hidden; }
 :where(.kwi-product-short-description) > :last-child { margin-bottom: 0; }
 :where(.kwi-product-add-to-cart) .quantity .qty { width: 4.5em; min-height: 40px; text-align: center; }
 .kwi-placeholder strong { display: block; margin-bottom: 2px; color: #374151; }
+
+/* WhatsApp order button + tier price (1.1.0) */
+.kwi-whatsapp-order{display:inline-flex;align-items:center;gap:.5em;padding:.75em 1.25em;border-radius:999px;background:#1f7a4d;color:#fff;text-decoration:none;font-weight:600;line-height:1}
+.kwi-whatsapp-order:hover,.kwi-whatsapp-order:focus-visible{background:#17603c;color:#fff}
+.kwi-whatsapp-order svg{flex:none}
+.kwi-product-tier-price .kwi-tier-amount{font-weight:600}
+.kwi-product-tier-price .kwi-tier-note{opacity:.8;font-size:.9em}

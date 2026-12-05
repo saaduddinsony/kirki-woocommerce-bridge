@@ -59,6 +59,31 @@ final class Settings {
 				'default'     => true,
 				'description' => __( 'When a native Kirki template already targets a product or product archive, let it win over rules from this plugin.', 'kirki-woocommerce-bridge' ),
 			),
+			'whatsapp_number'          => array(
+				'type'        => 'phone',
+				'default'     => '',
+				'description' => __( 'WhatsApp number in international format, digits only (for example 8801XXXXXXXXX). Empty turns off WhatsApp order links.', 'kirki-woocommerce-bridge' ),
+			),
+			'whatsapp_message'         => array(
+				'type'        => 'text',
+				'default'     => 'Hello {site}, I would like to order: {product} ({sku}) - {price}. {url}',
+				'description' => __( 'Prefilled WhatsApp message for a product. Placeholders: {site} {product} {sku} {price} {qty} {url}.', 'kirki-woocommerce-bridge' ),
+			),
+			'whatsapp_message_general' => array(
+				'type'        => 'text',
+				'default'     => 'Hello {site}, I have a question about an order.',
+				'description' => __( 'Prefilled WhatsApp message for general enquiries (no product).', 'kirki-woocommerce-bridge' ),
+			),
+			'tier_prices'              => array(
+				'type'        => 'boolean',
+				'default'     => false,
+				'description' => __( 'Charge signed-in customers with a tier role their tier price (product meta _kirki_woo_tier_price_{role}).', 'kirki-woocommerce-bridge' ),
+			),
+			'tier_roles'               => array(
+				'type'        => 'list',
+				'default'     => 'reseller',
+				'description' => __( 'Comma-separated user roles that can have tier prices, in priority order.', 'kirki-woocommerce-bridge' ),
+			),
 		);
 	}
 
@@ -138,6 +163,15 @@ final class Settings {
 				case 'boolean':
 					$value = filter_var( $value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE );
 					$value = null === $value ? (bool) $def['default'] : $value;
+					break;
+				case 'phone':
+					$value = preg_replace( '/\D+/', '', (string) $value );
+					break;
+				case 'text':
+					$value = sanitize_textarea_field( (string) $value );
+					break;
+				case 'list':
+					$value = implode( ',', array_filter( array_map( 'sanitize_key', explode( ',', (string) $value ) ) ) );
 					break;
 				default:
 					$value = sanitize_key( (string) $value );
